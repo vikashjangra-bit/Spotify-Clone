@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Clone - Music Streaming</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fab fa-spotify"></i>
+                <span>Spotify</span>
+            </div>
+            
+            <div class="nav-links">
+                <div class="nav-link active">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </div>
+                <div class="nav-link">
+                    <i class="fas fa-search"></i>
+                    <span>Search</span>
+                </div>
+                <div class="nav-link">
+                    <i class="fas fa-book"></i>
+                    <span>Your Library</span>
+                </div>
+            </div>
+
+            <div class="playlists">
+                <div class="playlist-header">
+                    <i class="fas fa-plus"></i>
+                    <span>Create Playlist</span>
+                </div>
+                <div class="liked-songs">
+                    <i class="fas fa-heart"></i>
+                    <span>Liked Songs</span>
+                </div>
+                <div class="divider"></div>
+                <div class="playlist-list">
+                    <p>Chill Vibes</p>
+                    <p>Workout Mix</p>
+                    <p>Study Session</p>
+                    <p>Party Hits</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="nav-buttons">
+                    <button class="nav-btn"><i class="fas fa-chevron-left"></i></button>
+                    <button class="nav-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="user-menu">
+                    <button class="upgrade-btn">Explore Premium</button>
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- Hero Section -->
+                <div class="hero">
+                    <h1>Good Evening</h1>
+                    <div class="greeting-grid">
+                        <div class="greeting-card">
+                            <span>Liked Songs</span>
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="greeting-card">
+                            <span>Chill Mix</span>
+                            <i class="fas fa-cloud-moon"></i>
+                        </div>
+                        <div class="greeting-card">
+                            <span>Workout</span>
+                            <i class="fas fa-dumbbell"></i>
+                        </div>
+                        <div class="greeting-card">
+                            <span>Party</span>
+                            <i class="fas fa-cocktail"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured Playlists -->
+                <div class="playlist-section">
+                    <div class="section-header">
+                        <h2>Featured Playlists</h2>
+                        <a href="#">Show all</a>
+                    </div>
+                    <div class="playlist-grid" id="playlistGrid"></div>
+                </div>
+
+                <!-- Popular Artists -->
+                <div class="artist-section">
+                    <div class="section-header">
+                        <h2>Popular Artists</h2>
+                        <a href="#">Show all</a>
+                    </div>
+                    <div class="artist-grid" id="artistGrid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Player Bar -->
+        <div class="player-bar">
+            <div class="now-playing">
+                <div class="album-art" id="currentAlbumArt">
+                    <img src="https://picsum.photos/id/104/56/56" alt="Now Playing">
+                </div>
+                <div class="song-info">
+                    <p class="song-title" id="currentSongTitle">Select a song</p>
+                    <p class="artist-name" id="currentArtist">Artist Name</p>
+                </div>
+                <button class="like-btn"><i class="far fa-heart"></i></button>
+            </div>
+
+            <div class="player-controls">
+                <div class="control-buttons">
+                    <button class="ctrl-btn" id="shuffleBtn"><i class="fas fa-random"></i></button>
+                    <button class="ctrl-btn" id="prevBtn"><i class="fas fa-step-backward"></i></button>
+                    <button class="play-pause" id="playPauseBtn">
+                        <i class="fas fa-play"></i>
+                    </button>
+                    <button class="ctrl-btn" id="nextBtn"><i class="fas fa-step-forward"></i></button>
+                    <button class="ctrl-btn" id="repeatBtn"><i class="fas fa-redo-alt"></i></button>
+                </div>
+                <div class="progress-bar">
+                    <span id="currentTime">0:00</span>
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                    <span id="duration">0:00</span>
+                </div>
+            </div>
+
+            <div class="volume-control">
+                <i class="fas fa-volume-up"></i>
+                <div class="volume-slider">
+                    <div class="volume-progress" id="volumeProgress"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audioPlayer"></audio>
+
+    <script>
+        // ========== WORKING SONG DATABASE WITH REAL IMAGES ==========
+        const songs = [
+            { id: 1, title: "Blinding Lights", artist: "The Weeknd", duration: "3:20", cover: "https://picsum.photos/id/104/300/300", audioFile: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+            { id: 2, title: "Levitating", artist: "Dua Lipa", duration: "3:23", cover: "https://picsum.photos/id/100/300/300", audioFile: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+            { id: 3, title: "Shape of You", artist: "Ed Sheeran", duration: "3:53", cover: "https://picsum.photos/id/102/300/300", audioFile: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
+            { id: 4, title: "Dance Monkey", artist: "Tones and I", duration: "3:29", cover: "https://picsum.photos/id/106/300/300", audioFile: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" },
+            { id: 5, title: "Bad Guy", artist: "Billie Eilish", duration: "3:14", cover: "https://picsum.photos/id/107/300/300", audioFile: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" },
+            { id: 6, title: "Someone Like You", artist: "Adele", duration: "4:45", cover: "https://picsum.photos/id/108/300/300", audioFile: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" }
+        ];
+
+        const artists = [
+            { id: 1, name: "The Weeknd", followers: "45M", image: "https://picsum.photos/id/64/300/300" },
+            { id: 2, name: "Dua Lipa", followers: "38M", image: "https://picsum.photos/id/65/300/300" },
+            { id: 3, name: "Ed Sheeran", followers: "52M", image: "https://picsum.photos/id/66/300/300" },
+            { id: 4, name: "Adele", followers: "41M", image: "https://picsum.photos/id/67/300/300" }
+        ];
+
+        const playlists = [
+            { id: 1, name: "Chill Vibes", description: "Relaxing beats for your downtime", cover: "https://picsum.photos/id/20/300/300", songs: [1, 3, 5] },
+            { id: 2, name: "Workout Mix", description: "High energy tracks to pump you up", cover: "https://picsum.photos/id/21/300/300", songs: [2, 4, 6] },
+            { id: 3, name: "Party Hits", description: "Dance all night long", cover: "https://picsum.photos/id/22/300/300", songs: [1, 2, 4] },
+            { id: 4, name: "Study Session", description: "Focus and concentrate", cover: "https://picsum.photos/id/23/300/300", songs: [3, 5, 6] }
+        ];
+
+        // DOM Elements
+        const audioPlayer = document.getElementById('audioPlayer');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progress = document.getElementById('progress');
+        const currentTimeEl = document.getElementById('currentTime');
+        const durationEl = document.getElementById('duration');
+        const currentSongTitle = document.getElementById('currentSongTitle');
+        const currentArtist = document.getElementById('currentArtist');
+        const currentAlbumArt = document.getElementById('currentAlbumArt');
+        const playlistGrid = document.getElementById('playlistGrid');
+        const artistGrid = document.getElementById('artistGrid');
+
+        let currentSongIndex = 0;
+        let isPlaying = false;
+        let isShuffle = false;
+        let isRepeat = false;
+
+        function renderPlaylists() {
+            playlistGrid.innerHTML = playlists.map(playlist => `
+                <div class="playlist-card" onclick="playPlaylist(${playlist.id})">
+                    <img src="${playlist.cover}" alt="${playlist.name}">
+                    <h4>${playlist.name}</h4>
+                    <p>${playlist.description}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderArtists() {
+            artistGrid.innerHTML = artists.map(artist => `
+                <div class="artist-card" onclick="playArtistSongs(${artist.id})">
+                    <img src="${artist.image}" alt="${artist.name}">
+                    <h4>${artist.name}</h4>
+                    <p>${artist.followers} monthly listeners</p>
+                </div>
+            `).join('');
+        }
+
+        function loadSong(index) {
+            const song = songs[index];
+            currentSongTitle.textContent = song.title;
+            currentArtist.textContent = song.artist;
+            currentAlbumArt.innerHTML = `<img src="${song.cover}" alt="${song.title}">`;
+            audioPlayer.src = song.audioFile;
+            
+            audioPlayer.addEventListener('loadedmetadata', () => {
+                durationEl.textContent = formatTime(audioPlayer.duration);
+            });
+        }
+
+        function playSong() {
+            audioPlayer.play();
+            isPlaying = true;
+            playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+        }
+
+        function pauseSong() {
+            audioPlayer.pause();
+            isPlaying = false;
+            playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+        }
+
+        function togglePlayPause() {
+            isPlaying ? pauseSong() : playSong();
+        }
+
+        function nextSong() {
+            if (isShuffle) {
+                currentSongIndex = Math.floor(Math.random() * songs.length);
+            } else {
+                currentSongIndex = (currentSongIndex + 1) % songs.length;
+            }
+            loadSong(currentSongIndex);
+            playSong();
+        }
+
+        function prevSong() {
+            currentSongIndex = currentSongIndex === 0 ? songs.length - 1 : currentSongIndex - 1;
+            loadSong(currentSongIndex);
+            playSong();
+        }
+
+        function updateProgress(e) {
+            const { duration, currentTime } = e.srcElement;
+            const progressPercent = (currentTime / duration) * 100;
+            progress.style.width = `${progressPercent}%`;
+            currentTimeEl.textContent = formatTime(currentTime);
+        }
+
+        function setProgress(e) {
+            const width = this.clientWidth;
+            const clickX = e.offsetX;
+            audioPlayer.currentTime = (clickX / width) * audioPlayer.duration;
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        function playPlaylist(playlistId) {
+            const playlist = playlists.find(p => p.id === playlistId);
+            if (playlist?.songs.length) {
+                currentSongIndex = playlist.songs[0] - 1;
+                loadSong(currentSongIndex);
+                playSong();
+            }
+        }
+
+        function playArtistSongs(artistId) {
+            const artist = artists.find(a => a.id === artistId);
+            const artistSongs = songs.filter(song => song.artist === artist.name);
+            if (artistSongs.length) {
+                currentSongIndex = songs.findIndex(s => s.id === artistSongs[0].id);
+                loadSong(currentSongIndex);
+                playSong();
+            }
+        }
+
+        function toggleShuffle() {
+            isShuffle = !isShuffle;
+            document.getElementById('shuffleBtn').style.color = isShuffle ? '#1DB954' : '#b3b3b3';
+        }
+
+        function toggleRepeat() {
+            isRepeat = !isRepeat;
+            document.getElementById('repeatBtn').style.color = isRepeat ? '#1DB954' : '#b3b3b3';
+            audioPlayer.loop = isRepeat;
+        }
+
+        function handleSongEnd() {
+            isRepeat ? playSong() : nextSong();
+        }
+
+        function attachEventListeners() {
+            playPauseBtn.addEventListener('click', togglePlayPause);
+            nextBtn.addEventListener('click', nextSong);
+            prevBtn.addEventListener('click', prevSong);
+            audioPlayer.addEventListener('timeupdate', updateProgress);
+            progressContainer.addEventListener('click', setProgress);
+            audioPlayer.addEventListener('ended', handleSongEnd);
+            document.getElementById('shuffleBtn').addEventListener('click', toggleShuffle);
+            document.getElementById('repeatBtn').addEventListener('click', toggleRepeat);
+            
+            const volumeSlider = document.querySelector('.volume-slider');
+            const volumeProgress = document.getElementById('volumeProgress');
+            volumeSlider.addEventListener('click', (e) => {
+                const volume = e.offsetX / volumeSlider.clientWidth;
+                audioPlayer.volume = volume;
+                volumeProgress.style.width = `${volume * 100}%`;
+            });
+        }
+
+        renderPlaylists();
+        renderArtists();
+        loadSong(0);
+        attachEventListeners();
+    </script>
+</body>
+</html>
